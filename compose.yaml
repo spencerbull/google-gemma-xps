@@ -1,0 +1,33 @@
+name: gemma-llama
+
+services:
+  llama-server:
+    image: ${LLAMA_IMAGE:-ghcr.io/ggml-org/llama.cpp:server}
+    container_name: ${CONTAINER_NAME:-gemma-llama-server}
+    init: true
+    restart: unless-stopped
+    ports:
+      - "${LLAMA_PORT:-8080}:8080"
+    volumes:
+      - type: bind
+        source: ${MODEL_DIR:-./models}
+        target: /models
+        read_only: true
+    command:
+      - -m
+      - /models/${MODEL_FILE:-gemma-4-26B-A4B-it-UD-Q4_K_M.gguf}
+      - -c
+      - "${LLAMA_CONTEXT:-70000}"
+      - -np
+      - "${LLAMA_PARALLEL:-10}"
+      - --metrics
+      - --reasoning
+      - off
+      - --host
+      - 0.0.0.0
+      - --port
+      - "8080"
+      - -t
+      - "${LLAMA_THREADS:-16}"
+      - --threads-http
+      - "${LLAMA_HTTP_THREADS:-4}"
